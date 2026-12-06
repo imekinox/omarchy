@@ -32,6 +32,7 @@ Panel {
     var device = UPower.displayDevice
     return !!(device && device.isPresent)
   }
+  readonly property var batteries: Model.parseBatteries(root.batteryInfo)
   readonly property bool chargeLimitSupported: root.batteryInfo.limit_supported === "1"
   readonly property bool chargeLimitEnabled: root.activeChargeLimit === "on" || root.activeChargeLimit === "once"
   readonly property real chargeLimitFraction: Model.chargeLimitFraction(root.batteryInfo)
@@ -626,6 +627,33 @@ Panel {
           visible: root.batteryInfo.percentage !== undefined
           width: parent.width
           spacing: Style.space(8)
+
+          // Each battery of a laptop that has more than one, under the
+          // machine's combined reading above.
+          Grid {
+            visible: root.batteries.length > 1
+            width: parent.width
+            columns: 2
+            columnSpacing: Style.space(20)
+            rowSpacing: Style.spacing.labelGap
+
+            Repeater {
+              model: root.batteries
+
+              Item {
+                id: batteryRow
+                required property var modelData
+                width: (parent.width - parent.columnSpacing) / 2
+                implicitHeight: batteryPair.implicitHeight
+
+                InfoPair {
+                  id: batteryPair
+                  label: batteryRow.modelData.name
+                  value: Model.batteryReading(batteryRow.modelData, Commons.I18n.formatNumber)
+                }
+              }
+            }
+          }
 
           Row {
             width: parent.width
